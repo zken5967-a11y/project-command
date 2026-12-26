@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJECT COMMAND V1</title>
+
+<style>
+:root{
+ --bg:#0b0b0d;
+ --panel:#151518;
+ --panel2:#1d1d21;
+ --orange:#ff812d;
+ --white:#f4f4f4;
+ --gray:#929298;
+ --line:#29292f;
+ --green:#45e59a;
+ --red:#ff5555;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--white);
+ font-family:Arial,sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.loading{
+ position:fixed;inset:0;background:#080809;
+ z-index:100;display:flex;align-items:center;
+ justify-content:center;flex-direction:column;
+ transition:.6s;
+}
+.loading h1{
+ color:var(--orange);letter-spacing:5px;font-size:22px;
+}
+.loader{
+ width:220px;height:3px;background:#252525;overflow:hidden;
+}
+.loader span{
+ display:block;height:100%;background:var(--orange);
+ animation:load 1.8s ease forwards;
+}
+@keyframes load{from{width:0}to{width:100%}}
+.sidebar{
+ width:235px;position:fixed;left:0;top:0;bottom:0;
+ background:var(--panel);border-right:1px solid var(--line);
+ padding:25px 18px;display:flex;flex-direction:column;
+}
+.logo{
+ font-size:22px;font-weight:900;color:var(--orange);
+}
+.version{
+ color:var(--gray);font-size:10px;letter-spacing:2px;margin-top:6px;
+}
+.nav{margin-top:45px;display:grid;gap:8px}
+.nav button{
+ border:0;background:transparent;color:var(--gray);
+ text-align:left;padding:13px;border-radius:8px;
+}
+.nav button:hover,.nav button.active{
+ color:var(--orange);background:#ff812d12;
+}
+.system{
+ margin-top:auto;padding:12px;border:1px solid var(--line);
+ border-radius:10px;font-size:11px;color:var(--green);
+}
+main{margin-left:235px;padding:32px;max-width:1500px}
+header{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:15px;margin-bottom:32px;
+}
+h1,h2,p{margin:0}
+header h1{font-size:30px}
+.muted{color:var(--gray);font-size:13px;margin-top:8px}
+.clock{text-align:right}
+#time{
+ color:var(--orange);font-size:27px;font-weight:bold;
+ font-variant-numeric:tabular-nums;
+}
+#date{color:var(--gray);font-size:12px;margin-top:4px}
+.stats{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:15px;margin-bottom:30px;
+}
+.stat{
+ background:var(--panel);border:1px solid var(--line);
+ padding:20px;border-radius:14px;
+}
+.stat small{color:var(--gray);font-size:11px}
+.stat strong{
+ display:block;font-size:34px;margin-top:12px;color:var(--orange);
+}
+.toolbar{
+ display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;
+}
+input,select,textarea{
+ background:var(--panel2);color:var(--white);
+ border:1px solid var(--line);border-radius:8px;
+ padding:12px;outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--orange)}
+#search{flex:1;min-width:150px}
+.primary{
+ background:var(--orange);color:#15100b;border:0;
+ padding:12px 18px;border-radius:8px;font-weight:bold;
+}
+.projects{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+ gap:15px;
+}
+.project{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:15px;padding:20px;
+ animation:appear .3s ease;
+}
+.project:hover{border-color:var(--orange)}
+@keyframes appear{
+ from{opacity:0;transform:translateY(8px)}
+ to{opacity:1;transform:translateY(0)}
+}
+.project-top{
+ display:flex;justify-content:space-between;
+ align-items:flex-start;gap:10px;
+}
+.project h3{margin:0;font-size:18px;overflow-wrap:anywhere}
+.category{
+ color:var(--gray);font-size:12px;margin:8px 0 18px;
+ overflow-wrap:anywhere;
+}
+.status{
+ font-size:10px;padding:6px 8px;border-radius:20px;
+ white-space:nowrap;
+}
+.planned{background:#92929818;color:#aaa}
+.working{background:#ff812d18;color:var(--orange)}
+.done{background:#45e59a18;color:var(--green)}
+.progress-label{
+ display:flex;justify-content:space-between;
+ font-size:12px;margin-bottom:8px;
+}
+.progress-label span:last-child{color:var(--orange)}
+.track{
+ height:7px;background:#29292e;border-radius:10px;overflow:hidden;
+}
+.bar{
+ height:100%;background:var(--orange);
+ border-radius:10px;transition:.4s;
+}
+.actions{display:flex;gap:8px;margin-top:20px}
+.actions button{
+ flex:1;background:var(--panel2);border:1px solid var(--line);
+ color:var(--white);padding:9px;border-radius:7px;
+}
+.actions button:hover{border-color:var(--orange);color:var(--orange)}
+.actions .delete:hover{border-color:var(--red);color:var(--red)}
+.empty{
+ grid-column:1/-1;padding:40px;text-align:center;
+ color:var(--gray);border:1px dashed var(--line);border-radius:12px;
+}
+.view{display:none}
+.view.active{display:block}
+.panel{
+ background:var(--panel);border:1px solid var(--line);
+ padding:22px;border-radius:14px;margin-bottom:18px;
+}
+.panel h2{margin-bottom:15px;font-size:19px}
+.note{width:100%;min-height:200px;resize:vertical;line-height:1.6}
+.chart-row{margin:20px 0}
+.chart-label{
+ display:flex;justify-content:space-between;
+ font-size:13px;margin-bottom:8px;
+}
+dialog{
+ width:min(480px,calc(100% - 30px));
+ background:var(--panel);color:var(--white);
+ border:1px solid var(--line);border-radius:16px;padding:24px;
+}
+dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
+dialog h2{margin-bottom:20px}
+dialog form{display:grid;gap:12px}
+dialog label{color:var(--gray);font-size:12px;display:grid;gap:7px}
+.dialog-actions{display:flex;gap:10px;margin-top:10px}
+.dialog-actions button{flex:1}
+.secondary{
+ background:var(--panel2);color:var(--white);
+ border:1px solid var(--line);padding:12px;border-radius:8px;
+}
+footer{
+ margin-top:45px;color:var(--gray);font-size:11px;
+ text-align:center;letter-spacing:2px;
+}
+@media(max-width:850px){
+ .sidebar{width:185px}
+ main{margin-left:185px;padding:20px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+ .sidebar{position:static;width:100%;padding:16px}
+ .nav{display:flex;overflow:auto;margin-top:18px}
+ .nav button{white-space:nowrap}
+ .system{display:none}
+ main{margin:0;padding:16px}
+ header h1{font-size:23px}
+ #time{font-size:19px}
+ .stat{padding:15px}
+ .stat strong{font-size:27px}
+}
+</style>
+</head>
+<body>
+
+<div class="loading" id="loading">
+ <h1>PROJECT COMMAND</h1>
+ <p style="color:#888;font-size:11px;letter-spacing:3px;margin:15px">
+ INITIALIZING SYSTEM
+ </p>
+ <div class="loader"><span></span></div>
+</div>
+
+<aside class="sidebar">
+ <div class="logo">⬡ COMMAND</div>
+ <div class="version">CONTROL SYSTEM V1.0</div>
+
+ <nav class="nav">
+  <button class="active" data-view="dashboard">▦ Dashboard</button>
+  <button data-view="allprojects">▤ All Projects</button>
+  <button data-view="statistics">◉ Statistics</button>
+  <button data-view="notes">▧ Notes</button>
+  <button data-view="settings">⚙ Settings</button>
+ </nav>
+
+ <div class="system">● SYSTEM ONLINE</div>
+</aside>
+
+<main>
+<header>
+ <div>
+  <h1 id="pageTitle">Dashboard</h1>
+  <p class="muted">Engineering Project Control Center</p>
+ </div>
+ <div class="clock">
+  <div id="time">00:00:00</div>
+  <div id="date">--</div>
+ </div>
+</header>
+
+<section class="view active" id="dashboard">
+ <div class="stats" id="stats"></div>
+
+ <div class="toolbar">
+  <input id="search" placeholder="Cari project...">
+
+  <select id="filter">
+   <option value="all">Semua status</option>
+   <option value="Direncanakan">Direncanakan</option>
+   <option value="Proses">Proses</option>
+   <option value="Selesai">Selesai</option>
+  </select>
+
+  <button class="primary" id="addButton">
+   + Tambah Project
+  </button>
+ </div>
+
+ <div class="projects" id="projectList"></div>
+</section>
+
+<section class="view" id="allprojects">
+ <div class="panel">
+  <h2>Semua Project</h2>
+  <p class="muted">Kelola project melalui Dashboard.</p>
+ </div>
+ <div class="projects" id="allProjectList"></div>
+</section>
+
+<section class="view" id="statistics">
+ <div class="panel">
+  <h2>Statistik Project</h2>
+  <div id="charts"></div>
+ </div>
+ <div class="panel">
+  <h2>Rata-rata Progress</h2>
+  <div id="average"></div>
+ </div>
+</section>
+
+<section class="view" id="notes">
+ <div class="panel">
+  <h2>Engineering Notes</h2>
+  <p class="muted" style="margin-bottom:15px">
+   Catatan tersimpan otomatis di browser.
+  </p>
+  <textarea class="note" id="notesInput"
+   placeholder="Tulis ide, target, revisi, atau rencana project..."></textarea>
+  <p id="noteStatus" class="muted">Auto Save Ready</p>
+ </div>
+</section>
+
+<section class="view" id="settings">
+ <div class="panel">
+  <h2>Pengaturan Sistem</h2>
+
+  <label>Warna aksen</label>
+  <select id="accent" style="display:block;margin:12px 0 20px">
+   <option value="#ff812d">Industrial Orange</option>
+   <option value="#35c8ff">Electric Blue</option>
+   <option value="#45e59a">Engineering Green</option>
+   <option value="#b48cff">Neon Purple</option>
+   <option value="#ff4b55">Racing Red</option>
+  </select>
+
+  <button class="secondary" id="exportButton">
+   Export Backup JSON
+  </button>
+
+  <button class="secondary" id="importButton">
+   Import Backup
+  </button>
+
+  <input type="file" id="importFile" accept=".json" hidden>
+
+  <p class="muted" style="margin-top:15px">
+   Data tersimpan di browser perangkat ini.
+  </p>
+ </div>
+</section>
+
+<footer>PROJECT COMMAND © V1.0 — ENGINEERING SYSTEM</footer>
+</main>
+
+<dialog id="projectDialog">
+ <h2 id="dialogTitle">Tambah Project</h2>
+
+ <form id="projectForm">
+  <label>
+   Nama Project
+   <input id="projectName" required>
+  </label>
+
+  <label>
+   Kategori / Deskripsi
+   <input id="projectCategory">
+  </label>
+
+  <label>
+   Status
+   <select id="projectStatus">
+    <option>Direncanakan</option>
+    <option>Proses</option>
+    <option>Selesai</option>
+   </select>
+  </label>
+
+  <label>
+   Progress: <span id="rangeValue">0%</span>
+   <input type="range" id="projectProgress"
+    min="0" max="100" value="0">
+  </label>
+
+  <div class="dialog-actions">
+   <button type="button" class="secondary" id="cancelButton">
+    Batal
+   </button>
+   <button type="submit" class="primary">
+    Simpan Project
+   </button>
+  </div>
+ </form>
+</dialog>
+
+<script>
+const STORAGE="project_command_v1";
+
+const initialProjects=[
+ {
+  id:"tsm",
+  name:"TSM Academy V1",
+  category:"Website pembelajaran Teknik Sepeda Motor",
+  status:"Selesai",
+  progress:100
+ },
+ {
+  id:"nusantara",
+  name:"Jejak Nusantara",
+  category:"Cerita animasi interaktif Indonesia",
+  status:"Direncanakan",
+  progress:0
+ },
+ {
+  id:"engineer",
+  name:"ENGINEER OS V1",
+  category:"Sistem website bertema engineering",
+  status:"Direncanakan",
+  progress:0
+ },
+ {
+  id:"command",
+  name:"PROJECT COMMAND",
+  category:"Dashboard pusat kendali project",
+  status:"Proses",
+  progress:20
+ },
+ {
+  id:"aesthetic",
+  name:"Animasi Text Aesthetic",
+  category:"Eksperimen animasi teks HTML",
+  status:"Direncanakan",
+  progress:0
+ }
+];
+
+function readData(){
+ try{
+  return JSON.parse(localStorage.getItem(STORAGE)||"{}");
+ }catch{return {}}
+}
+
+const saved=readData();
+
+let projects=Array.isArray(saved.projects)
+ ?saved.projects:structuredClone(initialProjects);
+
+let notes=typeof saved.notes==="string"?saved.notes:"";
+let accent=saved.accent||"#ff812d";
+let editingId=null;
+
+const $=id=>document.getElementById(id);
+const validStatuses=["Direncanakan","Proses","Selesai"];
+
+function save(){
+ try{
+  localStorage.setItem(STORAGE,JSON.stringify({
+   projects,notes,accent
+  }));
+  return true;
+ }catch{
+  alert("Penyimpanan browser tidak tersedia.");
+  return false;
+ }
+}
+
+function escapeHTML(value){
+ return String(value)
+ .replace(/&/g,"&amp;")
+ .replace(/</g,"&lt;")
+ .replace(/>/g,"&gt;")
+ .replace(/"/g,"&quot;")
+ .replace(/'/g,"&#039;");
+}
+
+function safeProgress(value){
+ return Math.min(100,Math.max(0,Number(value)||0));
+}
+
+function statusClass(status){
+ if(status==="Selesai")return "done";
+ if(status==="Proses")return "working";
+ return "planned";
+}
+
+function renderCard(p){
+ const progress=safeProgress(p.progress);
+
+ return `
+ <article class="project">
+  <div class="project-top">
+   <h3>${escapeHTML(p.name)}</h3>
+   <span class="status ${statusClass(p.status)}">
+    ${escapeHTML(p.status)}
+   </span>
+  </div>
+
+  <p class="category">
+   ${escapeHTML(p.category||"Tanpa deskripsi")}
+  </p>
+
+  <div class="progress-label">
+   <span>Progress</span>
+   <span>${progress}%</span>
+  </div>
+
+  <div class="track">
+   <div class="bar" style="width:${progress}%"></div>
+  </div>
+
+  <div class="actions">
+   <button data-edit="${escapeHTML(p.id)}">Edit</button>
+   <button class="delete"
+    data-delete="${escapeHTML(p.id)}">Hapus</button>
+  </div>
+ </article>`;
+}
+
+function render(){
+ const total=projects.length;
+ const done=projects.filter(p=>p.status==="Selesai").length;
+ const working=projects.filter(p=>p.status==="Proses").length;
+ const planned=projects.filter(p=>p.status==="Direncanakan").length;
+
+ $("stats").innerHTML=[
+  ["TOTAL PROJECT",total],
+  ["SELESAI",done],
+  ["DALAM PROSES",working],
+  ["DIRENCANAKAN",planned]
+ ].map(([label,value])=>`
+  <div class="stat">
+   <small>${label}</small>
+   <strong>${value}</strong>
+  </div>
+ `).join("");
+
+ const keyword=$("search").value.toLowerCase();
+ const filter=$("filter").value;
+
+ const filtered=projects.filter(p=>{
+  const text=(p.name+" "+p.category).toLowerCase();
+  return text.includes(keyword)&&
+   (filter==="all"||p.status===filter);
+ });
+
+ const empty='<div class="empty">Project tidak ditemukan.</div>';
+
+ $("projectList").innerHTML=
+  filtered.map(renderCard).join("")||empty;
+
+ $("allProjectList").innerHTML=
+  projects.map(renderCard).join("")||empty;
+
+ const items=[
+  ["Selesai",done,"#45e59a"],
+  ["Proses",working,accent],
+  ["Direncanakan",planned,"#929298"]
+ ];
+
+ $("charts").innerHTML=items.map(([label,count,color])=>{
+  const percent=total?Math.round(count/total*100):0;
+  return `
+   <div class="chart-row">
+    <div class="chart-label">
+     <span>${label}</span>
+     <span>${count} (${percent}%)</span>
+    </div>
+    <div class="track">
+     <div class="bar"
+      style="width:${percent}%;background:${color}">
+     </div>
+    </div>
+   </div>`;
+ }).join("");
+
+ const avg=total
+  ?Math.round(projects.reduce(
+    (sum,p)=>sum+safeProgress(p.progress),0
+   )/total):0;
+
+ $("average").innerHTML=`
+  <h1 style="color:var(--orange);margin-bottom:12px">
+   ${avg}%
+  </h1>
+  <div class="track">
+   <div class="bar" style="width:${avg}%"></div>
+  </div>`;
+}
+
+function openEditor(id=null){
+ editingId=id;
+ const p=projects.find(p=>p.id===id);
+
+ $("dialogTitle").textContent=
+  p?"Edit Project":"Tambah Project";
+
+ $("projectName").value=p?.name||"";
+ $("projectCategory").value=p?.category||"";
+ $("projectStatus").value=p?.status||"Direncanakan";
+ $("projectProgress").value=p?.progress||0;
+ $("rangeValue").textContent=$("projectProgress").value+"%";
+
+ $("projectDialog").showModal();
+}
+
+$("addButton").onclick=()=>openEditor();
+
+$("cancelButton").onclick=()=>$("projectDialog").close();
+
+$("projectProgress").oninput=()=>{
+ $("rangeValue").textContent=
+  $("projectProgress").value+"%";
+};
+
+$("projectStatus").onchange=()=>{
+ if($("projectStatus").value==="Selesai"){
+  $("projectProgress").value=100;
+  $("rangeValue").textContent="100%";
+ }
+};
+
+$("projectForm").onsubmit=e=>{
+ e.preventDefault();
+
+ const name=$("projectName").value.trim();
+
+ if(!name){
+  alert("Nama project wajib diisi.");
+  return;
+ }
+
+ let progress=Number($("projectProgress").value);
+ let status=$("projectStatus").value;
+
+ if(status==="Selesai")progress=100;
+ if(progress===100)status="Selesai";
+
+ const project={
+  id:editingId||(
+   Date.now()+"-"+Math.random().toString(36).slice(2)
+  ),
+  name,
+  category:$("projectCategory").value.trim(),
+  status,
+  progress
+ };
+
+ if(editingId){
+  projects=projects.map(p=>p.id===editingId?project:p);
+ }else{
+  projects.unshift(project);
+ }
+
+ if(save()){
+  $("projectDialog").close();
+  render();
+ }
+};
+
+document.addEventListener("click",e=>{
+ const edit=e.target.closest("[data-edit]");
+ const del=e.target.closest("[data-delete]");
+
+ if(edit)openEditor(edit.dataset.edit);
+
+ if(del){
+  const p=projects.find(x=>x.id===del.dataset.delete);
+
+  if(p&&confirm(`Hapus project "${p.name}"?`)){
+   projects=projects.filter(x=>x.id!==p.id);
+   save();
+   render();
+  }
+ }
+});
+
+$("search").oninput=render;
+$("filter").onchange=render;
+
+document.querySelectorAll(".nav button").forEach(btn=>{
+ btn.onclick=()=>{
+  document.querySelectorAll(".nav button").forEach(
+   b=>b.classList.remove("active")
+  );
+  document.querySelectorAll(".view").forEach(
+   v=>v.classList.remove("active")
+  );
+
+  btn.classList.add("active");
+  $(btn.dataset.view).classList.add("active");
+  $("pageTitle").textContent=btn.textContent.slice(2).trim();
+ };
+});
+
+$("notesInput").value=notes;
+
+$("notesInput").oninput=()=>{
+ notes=$("notesInput").value;
+ if(save()){
+  $("noteStatus").textContent="✓ Catatan tersimpan";
+ }
+};
+
+function applyAccent(){
+ document.documentElement.style.setProperty("--orange",accent);
+ $("accent").value=accent;
+}
+
+$("accent").onchange=()=>{
+ accent=$("accent").value;
+ applyAccent();
+ save();
+ render();
+};
+
+$("exportButton").onclick=()=>{
+ const data=JSON.stringify({projects,notes,accent},null,2);
+
+ const url=URL.createObjectURL(
+  new Blob([data],{type:"application/json"})
+ );
+
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="project-command-backup.json";
+ a.click();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+
+$("importButton").onclick=()=>$("importFile").click();
+
+$("importFile").onchange=async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+
+ try{
+  const data=JSON.parse(await file.text());
+
+  if(!Array.isArray(data.projects)){
+   throw new Error("Format tidak valid");
+  }
+
+  const valid=data.projects.every(p=>
+   typeof p.id==="string"&&
+   typeof p.name==="string"&&
+   typeof p.category==="string"&&
+   validStatuses.includes(p.status)&&
+   Number.isFinite(Number(p.progress))&&
+   Number(p.progress)>=0&&
+   Number(p.progress)<=100
+  );
+
+  if(!valid)throw new Error("Data tidak valid");
+
+  if(confirm("Ganti data dengan backup ini?")){
+   projects=data.projects;
+   notes=typeof data.notes==="string"?data.notes:"";
+
+   if(/^#[0-9a-f]{6}$/i.test(data.accent)){
+    accent=data.accent;
+   }
+
+   $("notesInput").value=notes;
+   applyAccent();
+   save();
+   render();
+   alert("Backup berhasil diimport.");
+  }
+ }catch{
+  alert("File backup tidak valid.");
+ }
+
+ e.target.value="";
+};
+
+function updateClock(){
+ const now=new Date();
+
+ $("time").textContent=now.toLocaleTimeString(
+  "id-ID",{hour12:false}
+ );
+
+ $("date").textContent=now.toLocaleDateString(
+  "id-ID",{
+   weekday:"long",
+   day:"numeric",
+   month:"long",
+   year:"numeric"
+  }
+ );
+}
+
+applyAccent();
+updateClock();
+setInterval(updateClock,1000);
+render();
+
+setTimeout(()=>{
+ $("loading").style.opacity="0";
+ $("loading").style.pointerEvents="none";
+ setTimeout(()=>$("loading").remove(),600);
+},2000);
+</script>
+
+</body>
+</html>
